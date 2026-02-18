@@ -1,0 +1,209 @@
+﻿@model Kitchen.Models.Recipe
+
+@{
+    ViewData["Title"] = Model.RecipeName;
+}
+
+<div class="container">
+    <!-- Заголовок рецепта -->
+    <h1 class="mb-4">@Model.RecipeName</h1>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            @TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <div class="row">
+        <!-- ЛЕВАЯ КОЛОНКА - информация о блюде (ТЕКСТ) -->
+        <div class="col-md-8">
+            <!-- Описание -->
+            <div class="card mb-4">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0">Описание</h4>
+                </div>
+                <div class="card-body">
+                    <p class="lead">@Model.Description</p>
+
+                    <hr />
+
+                    <div class="row">
+                        <div class="col-sm-4">
+                            <strong>Категория:</strong>
+                            <p>@Model.Category?.CategoryName</p>
+                        </div>
+                        <div class="col-sm-4">
+                            <strong>Автор:</strong>
+                            <p>@Model.AuthorName</p>
+                        </div>
+                        <div class="col-sm-4">
+                            <strong>Время приготовления:</strong>
+                            <p>@Model.CookingTime минут</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Ингредиенты -->
+            <div class="card mb-4">
+                <div class="card-header bg-success text-white">
+                    <h4 class="mb-0">Ингредиенты</h4>
+                </div>
+                <div class="card-body">
+                    @{
+                        var ingredients = Model.Ingredients?.Split('\n') ?? Array.Empty<string>();
+                        if (!ingredients.Any())
+                        {
+                            ingredients = Model.Ingredients?.Split('*') ?? Array.Empty<string>();
+                        }
+                    }
+                    <ul class="list-group list-group-flush">
+                        @foreach (var ingredient in ingredients)
+                        {
+                            if (!string.IsNullOrWhiteSpace(ingredient))
+                            {
+                                <li class="list-group-item">@ingredient.Trim()</li>
+                            }
+                        }
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Инструкция приготовления -->
+            <div class="card mb-4">
+                <div class="card-header bg-warning text-dark">
+                    <h4 class="mb-0">Инструкция приготовления</h4>
+                </div>
+                <div class="card-body">
+                    @{
+                        var steps = Model.Instructions?.Split('\n') ?? Array.Empty<string>();
+                        if (!steps.Any())
+                        {
+                            steps = Model.Instructions?.Split(new[] { ". " }, StringSplitOptions.RemoveEmptyEntries) ?? Array.Empty<string>();
+                        }
+                    }
+                    <ol class="list-group list-group-numbered">
+                        @foreach (var step in steps)
+                        {
+                            if (!string.IsNullOrWhiteSpace(step))
+                            {
+                                <li class="list-group-item">@step.Trim()</li>
+                            }
+                        }
+                    </ol>
+                </div>
+            </div>
+
+            <!-- Отзывы (если есть) -->
+            @if (Model.Reviews != null && Model.Reviews.Any())
+            {
+                <div class="card mb-4">
+                    <div class="card-header bg-info text-white">
+                        <h4 class="mb-0">Отзывы</h4>
+                    </div>
+                    <div class="card-body">
+                        @foreach (var review in Model.Reviews)
+                        {
+                            <div class="mb-3 p-3 border rounded">
+                                <div class="d-flex justify-content-between">
+                                    <strong>Пользователь: @review.User?.Username</strong>
+                                    <span class="text-warning">
+                                        @for (int i = 1; i <= 5; i++)
+                                        {
+                                            if (i <= review.Rating)
+                                            {
+                                                <span>★</span>
+                                            }
+                                            else
+                                            {
+                                                <span>☆</span>
+                                            }
+                                        }
+                                    </span>
+                                </div>
+                                <p class="mb-0 mt-2">@review.Comment</p>
+                                <small class="text-muted">@review.ReviewDate.ToString("dd.MM.yyyy")</small>
+                            </div>
+                        }
+                    </div>
+                </div>
+            }
+
+            <!-- Кнопки навигации -->
+            <div class="mb-4">
+                <a asp-action="Index" class="btn btn-secondary">← Назад к списку</a>
+                @if (Context.Session.GetString("UserRole") == "Admin")
+                {
+                    <a asp-action="Edit" asp-route-id="@Model.RecipeID" class="btn btn-warning">Редактировать</a>
+                    <a asp-action="Delete" asp-route-id="@Model.RecipeID" class="btn btn-danger">Удалить</a>
+                }
+            </div>
+        </div>
+
+        <!-- ПРАВАЯ КОЛОНКА - картинка и дополнительная информация -->
+        <div class="col-md-4">
+            <!-- Картинка рецепта -->
+            <div class="card mb-4 sticky-top" style="top: 20px; z-index: 1;">
+                <img src="@(string.IsNullOrEmpty(Model.ImageURL) ? "/images/no-image.jpg" : Model.ImageURL)"
+                     class="card-img-top" alt="@Model.RecipeName"
+                     style="height: 250px; object-fit: cover; border-radius: 10px 10px 0 0;">
+
+                <div class="card-body">
+                    <h5 class="card-title">Информация о блюде</h5>
+
+                    <ul class="list-group list-group-flush">
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            <span>🍽️ Сложность</span>
+                            <span class="badge bg-primary rounded-pill">@Model.Difficulty</span>
+                        </li>
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            <span>⏱️ Время</span>
+                            <span class="badge bg-success rounded-pill">@Model.CookingTime мин</span>
+                        </li>
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            <span>👁️ Просмотры</span>
+                            <span class="badge bg-info rounded-pill">@Model.ViewsCount</span>
+                        </li>
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            <span>📅 Добавлено</span>
+                            <span>@Model.CreatedDate.ToString("dd.MM.yyyy")</span>
+                        </li>
+                    </ul>
+                </div>
+
+                @if (Model.Reviews != null && Model.Reviews.Any())
+                {
+                    var avgRating = Model.Reviews.Average(r => r.Rating);
+                    <div class="card-footer">
+                        <div class="d-flex justify-content-between">
+                            <span>Средняя оценка:</span>
+                            <span class="text-warning">
+                                @avgRating.ToString("F1") / 5
+                                <br />
+                                @for (int i = 1; i <= 5; i++)
+                                {
+                                    if (i <= Math.Round(avgRating))
+                                    {
+                                        <span>★</span>
+                                    }
+                                    else
+                                    {
+                                        <span>☆</span>
+                                    }
+                                }
+                            </span>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

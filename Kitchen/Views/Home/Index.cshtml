@@ -1,0 +1,37 @@
+﻿@model IEnumerable<Kitchen.Models.Recipe>
+
+@{
+    ViewData["Title"] = "Главная";
+}
+
+<div class="text-center mb-5">
+    <h1 class="display-4">Добро пожаловать в Kitchen!</h1>
+    <p class="lead">Традиционные рецепты польской кухни</p>
+</div>
+
+<div class="row">
+    @foreach (var item in Model)
+    {
+        <div class="col-md-4 mb-4">
+            <div class="card h-100">
+                <img src="@(item.ImageURL ?? "/images/default-recipe.jpg")" class="card-img-top" alt="@item.RecipeName" style="height: 200px; object-fit: cover;">
+                <div class="card-body">
+                    <h5 class="card-title">@item.RecipeName</h5>
+                    <p class="card-text">@item.Description</p>
+                    <p class="card-text">
+                        <small class="text-muted">
+                            Категория: @item.Category?.CategoryName<br />
+                            Время: @item.CookingTime мин<br />
+                            Сложность: @item.Difficulty
+                        </small>
+                    </p>
+                    <a asp-controller="Recipes" asp-action="Details" asp-route-id="@item.RecipeID" class="btn btn-primary">Подробнее</a>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+<div class="text-center mt-4">
+    <a asp-controller="Recipes" asp-action="Index" class="btn btn-lg btn-outline-primary">Все рецепты →</a>
+</div>
